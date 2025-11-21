@@ -1,57 +1,32 @@
-/**
- * src/components/ui/PriceCell.tsx
- *
- * Handles the real-time price display and smooth color transition
- * (Green for increase, Red for decrease, fading back to Gray).
- */
-import React, { memo, useState, useEffect } from 'react';
+"use client";
 
-interface PriceCellProps {
-  price: number;
-  lastPrice: number;
-}
+import React, { useEffect, useState } from "react";
 
-/**
- * Formats a number as a currency string.
- * @param value The numeric price.
- * @param decimals Fixed decimals (higher for low-priced tokens).
- * @returns Formatted string, e.g., "$150.23" or "<$0.0001".
- */
-const formatCurrency = (value: number, decimals: number): string => {
-  if (value === 0) return '$0.00';
-  if (value < 0.0001 && value > 0) return `<$0.0001`;
-  // Ensure the decimal value is respected, even for low-priced tokens
-  return `$${value.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
-};
-
-export const PriceCell: React.FC<PriceCellProps> = memo(({ price, lastPrice }) => {
-  const [color, setColor] = useState('text-gray-300');
-
-  // Determine decimal places dynamically: 6 for tiny prices, 2 otherwise
-  const decimals = price < 1 ? 6 : 2;
+export const PriceCell: React.FC<{ price: number; lastPrice: number }> = ({ price, lastPrice }) => {
+  const [flash, setFlash] = useState<"up" | "down" | "none">("none");
 
   useEffect(() => {
-    if (price > lastPrice) {
-      // Price increased -> Flash Green
-      setColor('text-green-400 transition-colors duration-500');
-    } else if (price < lastPrice) {
-      // Price decreased -> Flash Red
-      setColor('text-red-400 transition-colors duration-500');
+    if (price > lastPrice) setFlash("up");
+    else if (price < lastPrice) setFlash("down");
+    else setFlash("none");
+
+    if (price !== lastPrice) {
+      const t = setTimeout(() => setFlash("none"), 650);
+      return () => clearTimeout(t);
     }
-
-    // Timer to fade the color back to neutral gray
-    const timer = setTimeout(() => {
-      setColor('text-gray-300 transition-colors duration-1000');
-    }, 700); // 700ms flash, 1000ms fade back
-
-    return () => clearTimeout(timer);
   }, [price, lastPrice]);
 
-  return (
-    <span className={`font-mono text-right ${color} w-full inline-block min-w-[70px]`}>
-      {formatCurrency(price, decimals)}
-    </span>
-  );
-});
+  const formatted = Math.abs(price) < 0.0001 ? "<$0.0001" : `$${price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-PriceCell.displayName = 'PriceCell';
+  return (
+    <div className="flex items-center justify-end">
+      <div
+        className={`font-mono text-sm ${
+          flash === "up" ? "price-up transition-colors duration-300" : flash === "down" ? "price-down transition-colors duration-300" : "price-neutral"
+        }`}
+      >
+        {formatted}
+      </div>
+    </div>
+  );
+};

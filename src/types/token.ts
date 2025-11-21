@@ -1,22 +1,17 @@
-export type TokenSymbol =
-  | "SOL" | "ETH" | "AUM" | "BONK"
-  | "WIF" | "RNDR" | "ICP" | "AVAX";
-
 export type TabKey = "New Pairs" | "Final Stretch" | "Migrated";
-
 export type SortKey = "price" | "volume" | "mcap" | "change24h";
 export type SortDirection = "asc" | "desc";
 
 export interface Token {
   id: string;
-  symbol: TokenSymbol;
+  symbol: string;
   name: string;
   price: number;
+  lastPrice: number;
   change24h: number;
   volume: number;
   mcap: number;
   status: TabKey;
-  lastPrice: number;
 }
 
 export interface TableState {
